@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 이 페이지는 입력을 밖으로 보내거나 저장하지 않는다: 아래 규칙이 브라우저에서 모든 외부 연결을 막는다 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>사주한장 · 2027 정미년 내 사주 카드 한 장</title>
+<meta name="description" content="생년월일만 넣으면 태어난 날의 기운과 2027년 풀이, 친구에게 보낼 카드 한 장이 나와요. 가입·광고 없음, 입력은 휴대폰 밖으로 나가지 않아요. 재미로 보는 풀이 · AI가 쓴 글.">
+<meta property="og:title" content="사주한장 · 2027 정미년 내 사주 카드 한 장">
+<meta property="og:description" content="생년월일만 넣으면 카드 한 장. 가입·광고 없음. 재미로 보는 풀이 · AI가 쓴 글.">
+<meta property="og:image" content="https://saju.superblog.kr/assets/og.jpg">
+<meta property="og:url" content="https://saju.superblog.kr/">
+<meta property="og:type" content="website">
+<style>
+  @font-face { font-family: "Noto Serif KR"; font-weight: 400; font-style: normal; font-display: swap; src: url("assets/fonts/NotoSerifKR-400-subset.woff2") format("woff2"); }
+  @font-face { font-family: "Noto Serif KR"; font-weight: 700; font-style: normal; font-display: swap; src: url("assets/fonts/NotoSerifKR-700-subset.woff2") format("woff2"); }
+  @font-face { font-family: "Pretendard"; font-weight: 400; font-style: normal; font-display: swap; src: url("assets/fonts/Pretendard-400-subset.woff2") format("woff2"); }
+  @font-face { font-family: "Pretendard"; font-weight: 600; font-style: normal; font-display: swap; src: url("assets/fonts/Pretendard-600-subset.woff2") format("woff2"); }
+  /* 한지색 바탕 + 먹색 글자. 강조색(--accent)은 내 일간의 오행 색 하나, 얇은 선에만(면적 5% 안) */
+  :root { --bg: #f5f0e6; --ink: #2b2b2b; --muted: #5c564a; --line: #cfc6b2; --field: #fbf8f1; --accent: #6b7684; --serif: "Noto Serif KR", "Noto Serif CJK KR", "Nanum Myeongjo", serif; }
+  body { font: 16px/1.6 "Pretendard", system-ui, sans-serif; max-width: 480px; margin: 0 auto; padding: 16px; background: var(--bg); color: var(--ink); }
+  h1 { font: 700 22px/1.3 var(--serif); margin: 0 0 4px; }
+  .tag { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+  fieldset { border: 0; border-top: 1px solid var(--line); margin: 0 0 12px; padding: 8px 0; }
+  legend { font-weight: 600; padding-right: 8px; }
+  label { margin-right: 12px; white-space: nowrap; }
+  input[type=radio], input[type=checkbox] { accent-color: var(--ink); }
+  input[type=number], select { font: inherit; font-size: 16px; padding: 4px; background: var(--field); color: var(--ink); border: 1px solid var(--line); border-radius: 2px; }
+  button { font: 600 16px "Pretendard", system-ui, sans-serif; padding: 8px 20px; background: var(--ink); color: var(--bg); border: 0; border-radius: 2px; }
+  table.eight { border-collapse: collapse; width: 100%; text-align: center; margin: 8px 0; }
+  table.eight th, table.eight td { border: 0; border-bottom: 1px solid var(--line); padding: 6px 2px; }
+  table.eight th { font-weight: 400; color: var(--muted); }
+  table.eight td.ch { font: 700 24px var(--serif); }
+  .small { font-size: 13px; color: var(--muted); }
+  .warn { border-left: 2px solid var(--accent); padding: 4px 10px; margin: 8px 0; }
+  #result[hidden] { display: none; }
+  h2.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .center { text-align: center; }
+  .hero { margin: 20px 0 12px; }
+  .hero-line { font: 700 24px/1.5 var(--serif); margin: 0 0 8px; word-break: keep-all; }
+  .hero-kw { font: 600 15px/1.5 "Pretendard", system-ui, sans-serif; color: var(--muted); margin: 0 0 8px; }
+  .dm-name { font: 400 13px/1.4 var(--serif); color: var(--muted); margin: 0; padding-bottom: 3px; border-bottom: 2px solid var(--accent); display: inline-block; }
+  .box { border-left: 2px solid var(--accent); padding: 2px 0 2px 12px; margin: 4px 0 12px; }
+  .box p { margin: 0 0 8px; word-break: keep-all; }
+  .box p:last-child { margin-bottom: 0; }
+  .box p.item { margin-bottom: 12px; }
+  .box ul { margin: 4px 0 0; padding-left: 18px; word-break: keep-all; }
+  .box li { margin-bottom: 6px; }
+  .folds { margin-top: 20px; }
+  details { border-top: 1px solid var(--line); }
+  details > summary { list-style: none; cursor: pointer; font: 700 17px/1.5 var(--serif); padding: 12px 24px 12px 0; position: relative; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::after { content: "+"; position: absolute; right: 4px; top: 12px; font: 400 20px/1.3 "Pretendard", sans-serif; color: var(--muted); }
+  details[open] > summary::after { content: "-"; }
+  details.inner { border-top: 0; margin: 4px 0 8px; }
+  details.inner > summary { font: 600 14px/1.5 "Pretendard", system-ui, sans-serif; color: var(--muted); padding: 4px 24px 4px 0; }
+  details.inner > summary::after { top: 2px; font-size: 18px; }
+  .y-line { font: 700 16px/1.6 var(--serif); }
+  .sub { font-weight: 600; margin-top: 12px !important; }
+  .why { font-size: 14px; color: var(--muted); }
+  .why strong { color: var(--ink); }
+  button.link { font: 600 14px "Pretendard", system-ui, sans-serif; padding: 0; background: none; color: var(--ink); border: 0; border-bottom: 1px solid var(--accent); border-radius: 0; cursor: pointer; }
+  .calc { border-bottom: 1px solid var(--line); margin-top: 12px; }
+  table.eight td.me { color: var(--accent); border-bottom: 3px solid var(--accent); }
+  #cardCanvas { width: 100%; max-width: 320px; height: auto; display: block; margin: 8px auto; border: 1px solid var(--line); }
+  #cardImg[hidden] { display: none !important; }
+  #dl { width: 100%; max-width: 320px; display: block; margin: 8px auto; }
+</style>
+</head>
+<body>
+<h1>사주한장</h1>
+<p class="tag">재미로 보는 풀이 · AI가 쓴 글</p>
+
+<form id="f" autocomplete="off">
+  <fieldset>
+    <legend>생년월일</legend>
+    <label><input type="radio" name="cal" value="solar" checked> 양력</label>
+    <label><input type="radio" name="cal" value="lunar"> 음력</label>
+    <label id="leapBox" hidden><input type="checkbox" id="leap"> 윤달</label><br>
+    <label><input type="number" id="y" min="1950" max="2049" placeholder="년" required style="width:5em"> 년</label>
+    <label><input type="number" id="m" min="1" max="12" placeholder="월" required style="width:3.5em"> 월</label>
+    <label><input type="number" id="d" min="1" max="31" placeholder="일" required style="width:3.5em"> 일</label>
+  </fieldset>
+  <fieldset>
+    <legend>태어난 시각</legend>
+    <label><input type="checkbox" id="unk"> 모름</label>
+    <span id="timeBox">
+      <label><input type="number" id="h" min="0" max="23" value="12" style="width:3.5em"> 시</label>
+      <label><input type="number" id="mi" min="0" max="59" value="0" style="width:3.5em"> 분</label>
+    </span>
+    <p class="small">그때 쓰던 시계 시각을 넣어 주세요.</p>
+  </fieldset>
+  <button type="submit">계산하기</button>
+</form>
+<p class="small">입력한 생년월일은 이 기기 안에서만 계산하고, 서버로 보내거나 저장하지 않아요.</p>
+
+<div id="again" hidden style="display:none;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #d8cfbd"><span id="againTxt"></span><button type="button" id="againBtn">다시 보기</button></div>
+<section id="result" hidden>
+  <div id="warn" class="warn" hidden></div>
+
+  <header class="hero">
+    <p class="hero-line" id="heroLine"></p>
+    <p class="hero-kw" id="heroKw"></p>
+    <p class="dm-name" id="dmName"></p>
+  </header>
+
+  <h2 class="sr-only">결과 카드</h2>
+  <p class="small center">친구에게 보낼 수 있는 그림 한 장이에요. 생년월일은 카드에 들어가지 않아요.</p>
+  <canvas id="cardCanvas" width="1080" height="1920" aria-label="결과 카드 미리보기"></canvas>
+  <img id="cardImg" alt="내 2027 결과 카드" hidden style="width:100%;max-width:320px;display:block;margin:8px auto;border-radius:8px">
+  <p id="cardHint" hidden style="text-align:center">이 앱에서는 바로 저장이 안 될 수 있어요. 위 그림을 길게 눌러 저장해 주세요.</p>
+  <button type="button" id="dl">카드 이미지 저장 (PNG)</button>
+  <p class="small center">재미로 보는 풀이 · AI가 쓴 글</p>
+
+  <div class="folds">
+    <details open>
+      <summary>타고난 바탕</summary>
+      <div class="box">
+        <p id="dmBase"></p>
+        <p id="dmStrength"></p>
+        <p class="why"><strong>왜 이렇게 나왔나요</strong> <span id="dmWhy"></span> <button type="button" class="link" id="whyLink">계산 근거 보기</button></p>
+      </div>
+    </details>
+    <details>
+      <summary>강점 셋</summary>
+      <div class="box" id="strengths"></div>
+    </details>
+    <details>
+      <summary>놓치기 쉬운 점 둘</summary>
+      <div class="box" id="pitfalls"></div>
+    </details>
+    <details>
+      <summary>사람 사이</summary>
+      <div class="box"><p id="people"></p></div>
+    </details>
+    <details>
+      <summary>일하는 방식</summary>
+      <div class="box"><p id="work"></p></div>
+    </details>
+    <details>
+      <summary>2027 정미년과 작은 행동</summary>
+      <div class="box">
+        <p class="y-line" id="yLine"></p>
+        <details class="inner">
+          <summary>2027 정미년 자세히</summary>
+          <p id="y27"></p>
+        </details>
+        <p class="sub">작은 행동 셋</p>
+        <ul id="actions"></ul>
+      </div>
+    </details>
+  </div>
+
+  <details id="calc" class="calc">
+    <summary>계산 근거 보기</summary>
+    <div class="box">
+      <table class="eight" aria-label="여덟 글자">
+        <thead><tr><th></th><th>시</th><th>일</th><th>월</th><th>연</th></tr></thead>
+        <tbody>
+          <tr><th>천간</th><td class="ch" id="g3"></td><td class="ch me" id="g2"></td><td class="ch" id="g1"></td><td class="ch" id="g0"></td></tr>
+          <tr><th>지지</th><td class="ch" id="z3"></td><td class="ch" id="z2"></td><td class="ch" id="z1"></td><td class="ch" id="z0"></td></tr>
+          <tr><th>읽기</th><td id="k3"></td><td id="k2"></td><td id="k1"></td><td id="k0"></td></tr>
+        </tbody>
+      </table>
+      <p class="small">색으로 표시한 글자가 태어난 날 기둥의 윗칸, 곧 나를 나타내는 일간입니다.</p>
+      <p>일간: <strong id="dm"></strong></p>
+      <p>오행 개수: <span id="els"></span></p>
+      <p>기운: <strong id="grade"></strong> <span class="small" id="score"></span></p>
+      <p class="small" id="note"></p>
+      <p class="small">입력한 시각은 그때 쓰던 시계 시각으로 봅니다. 서울 경도 기준 32분 보정을 해서 계산합니다. 밤 11시부터 자시로 보고, 날짜는 자정에 바뀝니다(조자시·야자시를 나누지 않음).</p>
+      <p class="small">날짜 30개를 별도 계산으로 맞춰 본 시험을 거친 계산입니다.</p>
+    </div>
+  </details>
+</section>
+
+<script src="vendor/lunar.js"></script>
+<script src="vendor/korean-lunar-calendar.min.js"></script>
+<script src="src/saju.js"></script>
+<script src="src/texts.js"></script>
+<script src="src/card.js"></script>
+<script src="src/page.js"></script>
+</body>
+</html>
