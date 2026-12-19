@@ -1,6 +1,8 @@
-/* 화면 뼈대: 입력 -> 계산(브라우저 안) -> 결과. 네트워크 호출도 브라우저 저장소 쓰기도 없다. */
+/* Page wiring: input -> calculation (in the browser) -> result. Input never leaves the page; the visit counter gets fixed event names only. No browser storage writes. */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
+  // Visit counter event: only a fixed event name is sent, never any input or result value. Silently skipped when the counter script is absent.
+  function gc(name) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: '', event: true }); } catch (e) {} }
   var cals = document.getElementsByName('cal');
   function cal() { return cals[0].checked ? 'solar' : 'lunar'; }
   function sync() { $('leapBox').hidden = cal() !== 'lunar'; $('timeBox').style.display = $('unk').checked ? 'none' : ''; }
@@ -55,6 +57,7 @@
     SajuCard.loadArt(mine).then(function (im) { if (im && mine === cardData) { cardImg = im; fontsReady().then(redraw); } });
     showImg(); say(''); $('linkBox').hidden = true; shareFile = null;
     $('result').hidden = false;
+    gc('calc');
     // fold the form into one line so the result leads; button reopens it
     var ds2 = function (v) { return (v < 10 ? '0' : '') + v; };
     $('againTxt').textContent = (cal() === 'lunar' ? '\uc74c\ub825 ' : '') + $('y').value + '.' + $('m').value + '.' + $('d').value + ($('unk').checked ? ' \u00b7 \uc2dc\uac01 \ubaa8\ub984' : ' ' + (+$('h').value) + ':' + ds2(+$('mi').value));
@@ -104,6 +107,7 @@
   });
   $('share').addEventListener('click', function () {
     if (!cardData) return;
+    gc('share-click');
     var url = SajuShare.pageUrl(cardData.slug), title = SajuShare.title(cardData), text = SajuShare.text(cardData);
     $('linkBox').hidden = true; say('');
     if (!navigator.share) { copyLink(url); return; }
