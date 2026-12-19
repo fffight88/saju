@@ -7,9 +7,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="data:,">
 <title>사주한장 · 2027 정미년 내 사주 카드 한 장</title>
-<meta name="description" content="생년월일만 넣으면 태어난 날의 기운과 2027년 풀이, 친구에게 보낼 카드 한 장이 나와요. 가입·광고 없음, 입력은 휴대폰 밖으로 나가지 않아요. 재미로 보는 풀이 · AI가 쓴 글.">
+<meta name="description" content="생년월일만 넣으면 태어난 날의 기운과 2027년 풀이, 친구에게 보낼 카드 한 장이 나와요. 가입·광고 없음, 입력은 휴대폰 밖으로 나가지 않아요. 재미로 보는 풀이이며, 이 풀이는 AI의 도움을 받아 썼습니다.">
 <meta property="og:title" content="사주한장 · 2027 정미년 내 사주 카드 한 장">
-<meta property="og:description" content="생년월일만 넣으면 카드 한 장. 가입·광고 없음. 재미로 보는 풀이 · AI가 쓴 글.">
+<meta property="og:description" content="생년월일만 넣으면 카드 한 장. 가입·광고 없음. 재미로 보는 풀이이며, 이 풀이는 AI의 도움을 받아 썼습니다.">
 <meta property="og:image" content="https://saju.superblog.kr/assets/og.jpg">
 <meta property="og:url" content="https://saju.superblog.kr/">
 <meta property="og:type" content="website">
@@ -66,12 +66,17 @@
   table.eight td.me { color: var(--accent); border-bottom: 3px solid var(--accent); }
   #cardCanvas { width: 100%; max-width: 320px; height: auto; display: block; margin: 8px auto; border: 1px solid var(--line); }
   #cardImg[hidden] { display: none !important; }
-  #dl { width: 100%; max-width: 320px; display: block; margin: 8px auto; }
+  .btns { display: flex; gap: 8px; max-width: 320px; margin: 8px auto; }
+  .btns button { flex: 1; padding: 12px 8px; }
+  #share { background: var(--field); color: var(--ink); border: 1px solid var(--ink); }
+  .linkbox { display: block; width: 100%; max-width: 320px; box-sizing: border-box; margin: 4px auto; font: inherit; font-size: 14px; padding: 6px; background: var(--field); color: var(--ink); border: 1px solid var(--line); }
+  .linkbox[hidden] { display: none; }
+  .aifoot { font-size: 12px; color: var(--muted); text-align: center; margin: 32px 0 8px; }
 </style>
 </head>
 <body>
 <h1>사주한장</h1>
-<p class="tag">재미로 보는 풀이 · AI가 쓴 글</p>
+<p class="tag">재미로 보는 풀이</p>
 
 <form id="f" autocomplete="off">
   <fieldset>
@@ -110,9 +115,11 @@
   <p class="small center">친구에게 보낼 수 있는 그림 한 장이에요. 생년월일은 카드에 들어가지 않아요.</p>
   <canvas id="cardCanvas" width="1080" height="1920" aria-label="결과 카드 미리보기"></canvas>
   <img id="cardImg" alt="내 2027 결과 카드" hidden style="width:100%;max-width:320px;display:block;margin:8px auto;border-radius:8px">
-  <p id="cardHint" hidden style="text-align:center">이 앱에서는 바로 저장이 안 될 수 있어요. 위 그림을 길게 눌러 저장해 주세요.</p>
-  <button type="button" id="dl">카드 이미지 저장 (PNG)</button>
-  <p class="small center">재미로 보는 풀이 · AI가 쓴 글</p>
+  <p id="cardHint" hidden style="text-align:center">그림을 길게 눌러 저장할 수 있어요</p>
+  <div class="btns"><button type="button" id="dl">이미지 저장</button><button type="button" id="share">공유하기</button></div>
+  <input id="linkBox" class="linkbox" readonly hidden aria-label="공유 링크">
+  <p class="small center" id="shareMsg" role="status" aria-live="polite"></p>
+  <p class="small center" id="kakaoNote" hidden>카카오톡 안에서는 저장 때 기본 브라우저가 열려요. 생일을 한 번 더 넣으면 바로 저장돼요.</p>
 
   <div class="folds">
     <details open>
@@ -175,11 +182,14 @@
   </details>
 </section>
 
+<p class="aifoot">이 풀이는 AI의 도움을 받아 썼습니다.</p>
+
 <script src="vendor/lunar.js"></script>
 <script src="vendor/korean-lunar-calendar.min.js"></script>
 <script src="src/saju.js"></script>
 <script src="src/texts.js"></script>
 <script src="src/card.js"></script>
+<script src="src/share.js"></script>
 <script src="src/page.js"></script>
 </body>
 </html>

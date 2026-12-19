@@ -50,10 +50,10 @@
     cardImg = null;
     var mine = cardData;
     SajuCard.draw($('cardCanvas'), cardData); // 글꼴·그림이 올 때까지 먼저 한 번 그림
-    var redraw = function () { if (mine === cardData) SajuCard.draw($('cardCanvas'), cardData, cardImg); };
+    var redraw = function () { if (mine === cardData) { SajuCard.draw($('cardCanvas'), cardData, cardImg); prepShare(); } };
     fontsReady().then(redraw); // 명조가 다 불러와진 뒤 다시 그리기
     SajuCard.loadArt(mine).then(function (im) { if (im && mine === cardData) { cardImg = im; fontsReady().then(redraw); } });
-    $('cardCanvas').style.display = ''; $('cardImg').hidden = true; $('cardImg').removeAttribute('src'); $('cardHint').hidden = true;
+    $('cardCanvas').style.display = ''; $('cardImg').hidden = true; $('cardImg').removeAttribute('src'); $('cardHint').hidden = true; say(''); $('linkBox').hidden = true; $('kakaoNote').hidden = kind !== 'kakao'; shareFile = null;
     $('result').hidden = false;
     // fold the form into one line so the result leads; button reopens it
     var ds2 = function (v) { return (v < 10 ? '0' : '') + v; };
@@ -84,15 +84,44 @@
       : Promise.resolve();
     return fontsP;
   }
+  var kind = SajuShare.appKind(navigator.userAgent);
+  var shareFile = null; // card PNG prepared ahead of the tap: some browsers drop the share permission if the file is made after the tap
+  function prepShare() {
+    shareFile = null;
+    var mine = cardData;
+    if (!window.File) return;
+    var c = document.createElement('canvas');
+    SajuCard.draw(c, cardData, cardImg);
+    c.toBlob(function (b) { if (b && mine === cardData) shareFile = new File([b], 'saju-card-2027.png', { type: 'image/png' }); }, 'image/png');
+  }
+  function say(msg) { $('shareMsg').textContent = msg || ''; }
   $('dl').addEventListener('click', function () {
     if (!cardData) return;
+    if (kind === 'kakao') { location.href = SajuShare.kakaoUrl(location.href); return; } // reopen in the default browser; the result is not in the address, so the birthday is typed again there
     fontsReady().then(save);
   });
+  $('share').addEventListener('click', function () {
+    if (!cardData) return;
+    var url = SajuShare.pageUrl(cardData.slug), title = SajuShare.title(cardData), text = SajuShare.text(cardData);
+    $('linkBox').hidden = true; say('');
+    if (!navigator.share) { copyLink(url); return; }
+    var data = { title: title, text: text, url: url };
+    // with a file some apps drop the url, so the url goes into the text as well
+    if (shareFile && navigator.canShare && navigator.canShare({ files: [shareFile] })) data = { title: title, text: text + '\n' + url, files: [shareFile] };
+    navigator.share(data).catch(function (e) { if (!e || e.name !== 'AbortError') copyLink(url); });
+  });
+  function copyLink(url) {
+    var box = $('linkBox');
+    function manual() { box.value = url; box.hidden = false; box.focus(); box.select(); say('아래 링크를 복사해서 카톡 대화창에 붙여 넣어 주세요.'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { say('링크를 복사했어요. 카톡 대화창에 붙여 넣으면 카드 미리보기가 떠요.'); }, manual);
+    } else manual();
+  }
   function save() {
     var c = document.createElement('canvas');
     SajuCard.draw(c, cardData, cardImg);
-    // 카톡·네이버·인스타 같은 앱 안 브라우저는 내려받기를 막는 일이 많아, 그림을 띄우고 길게 눌러 저장하게 한다.
-    if (/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent || '')) {
+    // other app browsers (Naver, Instagram ...) often block downloads: show the picture to long-press
+    if (kind === 'inapp') {
       var img = $('cardImg');
       img.src = c.toDataURL('image/png'); img.hidden = false;
       $('cardHint').hidden = false; $('cardCanvas').style.display = 'none';

@@ -6,7 +6,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   var W = 1080, H = 1920, SIDE = 120; // 글이 들어갈 좌우 여백
   var ART_BOTTOM = 620; // 상징이 가운데 아래(약 y 640~1730)에 크게 있으므로, 위쪽 글은 모두 이 선 위에 둔다
-  var BOTTOM_MIN = 1700; // 맨 아래 'AI가 쓴 글'·주소 칸은 상징 아래
+  var BOTTOM_MIN = 1700; // bottom address line sits below the symbol
   var ART = { '甲': 'gap', '乙': 'eul', '丙': 'byeong', '丁': 'jeong', '戊': 'mu', '己': 'gi', '庚': 'gyeong', '辛': 'sin', '壬': 'im', '癸': 'gye' };
   var FONT = '"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo","Batang",serif'; // 사이트 안 부분 글꼴(400·700)을 먼저 쓴다
   var GOLD = '#e8d9a8', PALE = '#f2ead6'; // 금색 하나를 중심에, 글은 금색 또는 옅은 미색
@@ -47,7 +47,7 @@
   }
   // 그릴 것을 목록으로 만든다. 각 글줄 {kind:'text', text, size, weight(400|700), x(가운데), y, color, w(폭)}
   // 위에서 아래로: '2027 정미년' → 한자 한 글자(원 없이 크게, 금색) → 별명 제목 → 한 줄 글. 가운데 아래는 그림 상징 자리(비움).
-  // 맨 아래: 'AI가 쓴 글' 표시와 주소 칸(url: 지금은 빈 글줄, 자리만). 키워드 줄은 카드에 없다.
+  // Bottom: only the site address line (slot 'url'). No AI notice on the card; keywords are not on the card.
   function layout(measure, data, art) {
     var ops = [], maxW = W - 2 * SIDE, sh = !!art; // 그림 위에서는 글자 그림자
     function text(t, size, y, color, weight, extra) { var o = { kind: 'text', text: t, size: size, weight: weight || 400, x: W / 2, y: y, color: color, w: measure(t, size), shadow: sh }; if (extra) for (var k in extra) o[k] = extra[k]; ops.push(o); return o; }
@@ -57,14 +57,13 @@
     wrap(measure, data.title, 88, maxW).forEach(function (l, i) { text(l, 88, 448 + i * 100, '#ffffff', 700); });
     var ly = 522 + (wrap(measure, data.title, 88, maxW).length - 1) * 100;
     wrap(measure, data.line, 60, maxW).forEach(function (l, i) { text(l, 60, ly + i * 74, PALE, 400); }); // 12/19: larger for small phone previews
-    text(data.footer, 36, 1800, GOLD, 400, { bottom: true });
     text('saju.superblog.kr', 30, 1850, GOLD, 400, { bottom: true, slot: 'url' });
     return ops;
   }
 
   function data(texts, saju, result) {
     var gan = result.dayMaster.gan, c = texts.cards[gan], s = texts.stems[gan];
-    return { topLine: texts.topLine, footer: texts.footer, element: result.dayMaster.el, stemChar: gan, stemName: s.name, image: s.image, art: 'assets/cards/' + ART[gan] + '.jpg', title: c.title, keywords: c.keywords, line: c.line };
+    return { topLine: texts.topLine, element: result.dayMaster.el, stemChar: gan, stemName: s.name, slug: ART[gan], image: s.image, art: 'assets/cards/' + ART[gan] + '.jpg', title: c.title, keywords: c.keywords, line: c.line };
   }
 
   // 브라우저: canvas 에 그린다
