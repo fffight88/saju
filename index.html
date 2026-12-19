@@ -115,11 +115,10 @@
   <p class="small center">친구에게 보낼 수 있는 그림 한 장이에요. 생년월일은 카드에 들어가지 않아요.</p>
   <canvas id="cardCanvas" width="1080" height="1920" aria-label="결과 카드 미리보기"></canvas>
   <img id="cardImg" alt="내 2027 결과 카드" hidden style="width:100%;max-width:320px;display:block;margin:8px auto;border-radius:8px">
-  <p id="cardHint" hidden style="text-align:center">그림을 길게 눌러 저장할 수 있어요</p>
-  <div class="btns"><button type="button" id="dl">이미지 저장</button><button type="button" id="share">공유하기</button></div>
+  <p id="cardHint" class="small center" hidden>카드를 길게 누르면 저장할 수 있어요</p>
+  <div class="btns"><button type="button" id="share">공유하기</button></div>
   <input id="linkBox" class="linkbox" readonly hidden aria-label="공유 링크">
   <p class="small center" id="shareMsg" role="status" aria-live="polite"></p>
-  <p class="small center" id="kakaoNote" hidden>카카오톡 안에서는 저장 때 기본 브라우저가 열려요. 생일을 한 번 더 넣으면 바로 저장돼요.</p>
 
   <div class="folds">
     <details open>

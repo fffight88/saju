@@ -50,10 +50,10 @@
     cardImg = null;
     var mine = cardData;
     SajuCard.draw($('cardCanvas'), cardData); // 글꼴·그림이 올 때까지 먼저 한 번 그림
-    var redraw = function () { if (mine === cardData) { SajuCard.draw($('cardCanvas'), cardData, cardImg); prepShare(); } };
+    var redraw = function () { if (mine === cardData) { SajuCard.draw($('cardCanvas'), cardData, cardImg); showImg(); prepShare(); } };
     fontsReady().then(redraw); // 명조가 다 불러와진 뒤 다시 그리기
     SajuCard.loadArt(mine).then(function (im) { if (im && mine === cardData) { cardImg = im; fontsReady().then(redraw); } });
-    $('cardCanvas').style.display = ''; $('cardImg').hidden = true; $('cardImg').removeAttribute('src'); $('cardHint').hidden = true; say(''); $('linkBox').hidden = true; $('kakaoNote').hidden = kind !== 'kakao'; shareFile = null;
+    showImg(); say(''); $('linkBox').hidden = true; shareFile = null;
     $('result').hidden = false;
     // fold the form into one line so the result leads; button reopens it
     var ds2 = function (v) { return (v < 10 ? '0' : '') + v; };
@@ -94,8 +94,10 @@
     SajuCard.draw(c, cardData, cardImg);
     c.toBlob(function (b) { if (b && mine === cardData) shareFile = new File([b], 'saju-card-2027.png', { type: 'image/png' }); }, 'image/png');
   }
+  // the card is shown as an <img> (not the canvas) so a long press can save it in every phone browser, in-app ones included
+  function showImg() { var im = $('cardImg'); im.src = $('cardCanvas').toDataURL('image/png'); im.hidden = false; $('cardCanvas').style.display = 'none'; $('cardHint').hidden = false; }
   function say(msg) { $('shareMsg').textContent = msg || ''; }
-  $('dl').addEventListener('click', function () {
+  if ($('dl')) $('dl').addEventListener('click', function () {
     if (!cardData) return;
     if (kind === 'kakao') { location.href = SajuShare.kakaoUrl(location.href); return; } // reopen in the default browser; the result is not in the address, so the birthday is typed again there
     fontsReady().then(save);
